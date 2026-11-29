@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOCA: Multi-Object Clustering and Assembly with Rectified Point Flow</title>
+  <meta name="description" content="MOCA groups and assembles a mixed pile of fragments from an unknown number of broken objects in a single pass, with no object count and no anchor fragment.">
+
+  <link rel="canonical" href="https://moca-assembly.github.io/">
+  <meta property="og:url" content="https://moca-assembly.github.io/">
+  <meta property="og:title" content="MOCA: Multi-Object Clustering and Assembly with Rectified Point Flow">
+  <meta property="og:description" content="Group and assemble a mixed pile of fragments from an unknown number of broken objects in a single pass.">
+  <meta property="og:image" content="https://moca-assembly.github.io/static/images/social_card.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MOCA: Multi-Object Clustering and Assembly with Rectified Point Flow">
+  <meta name="twitter:image" content="https://moca-assembly.github.io/static/images/social_card.jpg">
+
+  <link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+</head>
+<body>
+
+<!-- ============================ HERO ============================ -->
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+
+          <h1 class="title is-1 publication-title">
+            <span class="publication-name">MOCA</span>
+            Multi-Object Clustering and Assembly with Rectified Point Flow
+          </h1>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a class="external-link" href="https://nicolasdickenmann.com">Nicolas Dickenmann</a><sup>1,&dagger;</sup>,</span>
+            <span class="author-block">
+              <a class="external-link" href="https://taosun.io">Tao Sun</a><sup>2</sup>,</span>
+            <span class="author-block">
+              <a class="external-link" href="https://www.mnbucher.com">Martin JJ. Bucher</a><sup>2</sup>,</span>
+            <span class="author-block">
+              <a class="external-link" href="https://jingz6676.github.io/">Jing Zhang</a><sup>3</sup>,</span>
+            <span class="author-block">
+              <a class="external-link" href="https://ir0.github.io">Iro Armeni</a><sup>2</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-affiliations">
+            <span class="author-block"><sup>1</sup>ETH Zurich,</span>
+            <span class="author-block"><sup>2</sup>Stanford University,</span>
+            <span class="author-block"><sup>3</sup>New York University</span>
+          </div>
+          <div class="publication-note"><sup>&dagger;</sup>Work done while at Stanford.</div>
+
+          <div class="publication-links">
+            <span class="link-block">
+              <a href="https://arxiv.org/abs/2612.13582" class="external-link button is-normal is-rounded is-dark">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <span>Paper</span>
+              </a>
+            </span>
+            <!-- TODO: turn these into links (a.external-link.button.is-dark) at release -->
+            <span class="link-block">
+              <span class="button is-normal is-rounded is-dark is-soon" aria-disabled="true">
+                <span class="icon"><i class="fab fa-github"></i></span>
+                <span>Code (coming soon)</span>
+              </span>
+            </span>
+            <span class="link-block">
+              <span class="button is-normal is-rounded is-dark is-soon" aria-disabled="true">
+                <span class="icon"><i class="fas fa-database"></i></span>
+                <span>Benchmark (coming soon)</span>
+              </span>
+            </span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TEASER ============================ -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <figure class="wide-figure">
+        <div class="figure-scroll">
+          <img src="static/images/teaser.webp" width="2200" height="569"
+               alt="Left: a pile of unposed fragments from several objects. Middle: the two-stage pipeline 3DPGS then TORA leaves objects broken, MOCA assembles all six. Right: part accuracy on six-object collections, MOCA 88.2 percent without anchors against 50.4, 49.5, 45.4 and 36.8 percent for baselines that need posed anchors.">
+        </div>
+        <p class="scroll-hint">Swipe sideways to see the whole figure.</p>
+      </figure>
+      <h2 class="subtitle has-text-centered tldr">
+        <strong>TL;DR:</strong> Given only a mixed pile of fragments from an unknown number of broken objects,
+        MOCA groups the fragments into objects and assembles every object in a single pass,
+        with no object count and no anchor fragment.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ABSTRACT ============================ -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Fragments from multiple broken objects are often found mixed together with unknown object membership
+            and count. Yet, existing learning-based shape assembly methods assume that fragments belong to a single
+            object. We introduce MOCA, a model that jointly clusters and assembles fragments from an unknown number
+            of objects into the final shapes. MOCA couples rectified point flow with object-membership prediction,
+            learning a shared fracture-surface geometry prior for both clustering and assembly within a single model.
+            To train and evaluate our approach, we also introduce MOCA-Benchmark, a set of metric-scale collections
+            of up to ten objects built from four fracture datasets. On six-object collections, MOCA reaches 88.2%
+            part accuracy and 0.92 adjusted Rand index (ARI), approaching existing single-object assembly methods
+            given ground-truth groups and anchors, while two-stage pipelines built on existing methods reach at
+            most 50.4%.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ METHOD ============================ -->
+<section class="section section-alt">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full">
+        <h2 class="title is-3">Method</h2>
+        <figure class="wide-figure on-card">
+          <div class="figure-scroll">
+            <img src="static/images/method.webp" width="2200" height="804" loading="lazy"
+                 alt="Framework overview: a frozen ShapeVAE encodes every fragment into tokens, DiT blocks with attention within each fragment and across the collection transport noised tokens with a flow MLP over 50 Euler steps, and structural heads (same-object, adjacency, contact region) give a fragment-by-fragment affinity matrix that is clustered into objects.">
+          </div>
+          <p class="scroll-hint">Swipe sideways to see the whole figure.</p>
+          <figcaption>
+            Each fragment of the mixed collection is encoded by a frozen ShapeVAE into 192 to 512 tokens, set by its
+            surface area and independent of the unknown grouping. The tokens of all fragments are noised and
+            transported jointly by the flow model. No anchor or clustering is provided.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="columns method-steps">
+      <div class="column">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <h3 class="title is-5">Tokens per fragment, at metric scale</h3>
+          <p>
+            The token budget of a fragment depends on its surface area alone, so it needs no knowledge of the
+            grouping. An object costs about 1,100 tokens, 4.4 times fewer than the 5,000 points that RPF and TORA
+            transport, and collections keep their metric scale.
+          </p>
+        </div>
+      </div>
+      <div class="column">
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <h3 class="title is-5">One flow over the whole collection</h3>
+          <p>
+            A rectified point flow transports the tokens of all fragments together, and each fragment's rigid pose
+            follows from aligning its tokens to their transported positions. The anchor-free objective accepts
+            several stable resting poses and any yaw, so a different valid placement is not penalized.
+          </p>
+        </div>
+      </div>
+      <div class="column">
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <h3 class="title is-5">Grouping from the same network</h3>
+          <p>
+            A same-object head predicts for every pair of fragments whether they belong together.
+            Average-linkage clustering of these affinities yields the groups and the number of objects,
+            from the same sampling run that produces the poses.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ RESULTS ============================ -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full">
+        <h2 class="title is-3">Results</h2>
+        <p class="section-intro">
+          On 1,000 collections of six Breaking Bad Everyday objects, MOCA places 88.2% of fragments correctly and
+          recovers the grouping at 0.92 ARI from the fragments alone. It predicts the exact number of objects in
+          83% of collections.
+        </p>
+      </div>
+    </div>
+
+    <!-- Qualitative grid (Fig. 3) -->
+    <div class="qual-grid" role="group" aria-label="Qualitative results on three six-object collections">
+      <div class="qual-row qual-head" aria-hidden="true">
+        <div>Input</div><div>3DPGS &rarr; TORA</div><div>MOCA (ours)</div><div>Ground truth</div>
+      </div>
+
+      <div class="qual-row has-video">
+        <figure><img src="static/images/qualitative/scene0874_input.webp" width="640" height="909" loading="lazy" alt="Collection 1, input: all fragments overlaid at the origin."><figcaption>Input</figcaption></figure>
+        <figure class="qual-video">
+          <video class="turntable" loop muted playsinline preload="none" width="1976" height="548"
+                 poster="static/videos/scene0874.jpg"
+                 aria-label="Collection 1, rotating view of three results side by side. 3DPGS then TORA: bottles with misplaced fragments. MOCA: six assembled objects. Ground truth.">
+            <source src="static/videos/scene0874.mp4" type="video/mp4">
+          </video>
+          <figcaption class="qual-video-labels"><span>3DPGS &rarr; TORA</span><span>MOCA (ours)</span><span>Ground truth</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="qual-row has-video">
+        <figure><img src="static/images/qualitative/scene0789_input.webp" width="640" height="574" loading="lazy" alt="Collection 2, input: all fragments overlaid at the origin."><figcaption>Input</figcaption></figure>
+        <figure class="qual-video">
+          <video class="turntable" loop muted playsinline preload="none" width="1976" height="520"
+                 poster="static/videos/scene0789.jpg"
+                 aria-label="Collection 2, rotating view of three results side by side. 3DPGS then TORA: scattered fragments around a plate and bottles. MOCA: six assembled objects. Ground truth.">
+            <source src="static/videos/scene0789.mp4" type="video/mp4">
+          </video>
+          <figcaption class="qual-video-labels"><span>3DPGS &rarr; TORA</span><span>MOCA (ours)</span><span>Ground truth</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="qual-row has-video">
+        <figure><img src="static/images/qualitative/scene0726_input.webp" width="640" height="456" loading="lazy" alt="Collection 3, input: all fragments overlaid at the origin."><figcaption>Input</figcaption></figure>
+        <figure class="qual-video">
+          <video class="turntable" loop muted playsinline preload="none" width="1980" height="528"
+                 poster="static/videos/scene0726.jpg"
+                 aria-label="Collection 3, rotating view of three results side by side. 3DPGS then TORA: vases with open gaps and stray fragments. MOCA: six assembled objects. Ground truth.">
+            <source src="static/videos/scene0726.mp4" type="video/mp4">
+          </video>
+          <figcaption class="qual-video-labels"><span>3DPGS &rarr; TORA</span><span>MOCA (ours)</span><span>Ground truth</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <p class="figure-note">
+      Six-object Everyday collections. The input is every fragment centered at the origin in a random orientation,
+      overlaid. 3DPGS (retrained) &rarr; TORA is the strongest grouping-and-assembly pipeline and is given the object
+      count and one provided anchor per object; MOCA receives the mixed fragments alone. Each fragment keeps one
+      color across the columns, and groups are moved apart for display. The three results turn together through
+      one full rotation.
+    </p>
+
+    <!-- Table 2, trimmed -->
+    <h3 class="title is-4 has-text-centered">Multi-object assembly</h3>
+    <div class="table-container">
+      <table class="table is-fullwidth is-hoverable results-table">
+        <thead>
+          <tr>
+            <th>Method</th><th>Provided anchor</th>
+            <th>ARI &uarr;</th><th>JPA (%) &uarr;</th><th>PA (%) &uarr;</th>
+            <th>CD &times;10<sup>&minus;3</sup> &darr;</th><th>RE (deg) &darr;</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group-row"><td colspan="7">Single-stage</td></tr>
+          <tr class="ours"><td><strong>MOCA</strong> (ours)</td><td>none</td><td><strong>0.92</strong></td><td><strong>85.4</strong></td><td><strong>88.2</strong></td><td><strong>0.04</strong></td><td><strong>19.3</strong></td></tr>
+          <tr><td>RPF</td><td>per collection</td><td>&ndash;</td><td>&ndash;</td><td>36.8</td><td>14.06</td><td>60.2</td></tr>
+          <tr><td>TORA</td><td>per collection</td><td>&ndash;</td><td>&ndash;</td><td>49.5</td><td>9.65</td><td>51.4</td></tr>
+          <tr class="group-row"><td colspan="7">Two-stage, predicted grouping</td></tr>
+          <tr><td>FPFH &rarr; TORA</td><td>per object</td><td>0.20</td><td>11.0</td><td>45.4</td><td>66.68</td><td>57.8</td></tr>
+          <tr><td>3DPGS &rarr; TORA</td><td>per object</td><td>0.32</td><td>19.0</td><td>50.4</td><td>36.39</td><td>52.7</td></tr>
+          <tr class="group-row"><td colspan="7">Two-stage, oracle grouping (reference)</td></tr>
+          <tr class="oracle"><td>GT &rarr; TORA</td><td>per object</td><td>1.00</td><td>94.7</td><td>94.7</td><td>&lt;0.01</td><td>9.6</td></tr>
+          <tr class="oracle"><td>GT &rarr; RPF</td><td>per object</td><td>1.00</td><td>90.7</td><td>90.7</td><td>0.02</td><td>17.8</td></tr>
+          <tr class="oracle"><td>GT &rarr; MOCA</td><td>none</td><td>1.00</td><td>90.4</td><td>90.4</td><td>0.03</td><td>17.6</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">
+      1,000 collections of six Everyday objects. A provided anchor is a fragment fixed at its ground-truth pose:
+      the largest fragment of the collection, or one fragment of each object. PA is the share of fragments placed
+      within a Chamfer distance of 0.01 of their true position; JPA also requires the fragment's predicted group to
+      be matched to its object. The reference fragments used for alignment alone score 35.2% PA. CD is the median
+      over objects. Bold marks the best result among the rows shown without oracle grouping; the paper lists
+      further controlled baselines.
+    </p>
+
+    <p class="section-intro after-table">
+      On single Everyday objects, MOCA places 90.4% of fragments without an anchor, 0.9 points below RPF (91.3%)
+      and 4.6 below TORA (95.0%), which both receive one. It transports 1,130 tokens per object instead of 5,000
+      points and samples in 0.15 s instead of 0.67 s per object.
+    </p>
+  </div>
+</section>
+
+<!-- ============================ BENCHMARK ============================ -->
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full">
+        <h2 class="title is-3">MOCA-Benchmark</h2>
+        <p class="section-intro">
+          Existing fracture benchmarks hold one object per sample and normalize every object to a common size.
+          MOCA-Benchmark composes fractured objects from four sources into metric-scale collections of up to ten
+          objects and 100 fragments, and evaluates grouping and assembly from the fragments alone.
+        </p>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat"><span class="stat-value">8,705</span><span class="stat-label">objects</span></div>
+      <div class="stat"><span class="stat-value">669,080</span><span class="stat-label">fractures</span></div>
+      <div class="stat"><span class="stat-value">307</span><span class="stat-label">object categories</span></div>
+      <div class="stat"><span class="stat-value">4</span><span class="stat-label">source datasets</span></div>
+    </div>
+
+    <div class="columns is-multiline source-grid">
+      <div class="column is-half"><figure><img src="static/images/benchmark/everyday.webp" width="1000" height="647" loading="lazy" alt="Five fractured Everyday objects: a vase, a bottle, a mug, a teapot and a bowl."><figcaption>Breaking Bad Everyday</figcaption></figure></div>
+      <div class="column is-half"><figure><img src="static/images/benchmark/gso.webp" width="1000" height="348" loading="lazy" alt="Five fractured Google Scanned Objects, among them shoes, a bottle and a box."><figcaption>Google Scanned Objects</figcaption></figure></div>
+      <div class="column is-half"><figure><img src="static/images/benchmark/toys4k.webp" width="967" height="505" loading="lazy" alt="Five fractured Toys4K objects, among them toy figures and a helicopter."><figcaption>Toys4K</figcaption></figure></div>
+      <div class="column is-half"><figure><img src="static/images/benchmark/omniobject3d.webp" width="1000" height="448" loading="lazy" alt="Five fractured OmniObject3D objects, among them a kettle and small household items."><figcaption>OmniObject3D</figcaption></figure></div>
+    </div>
+    <p class="figure-note">
+      Five validation objects from each source, one color per fragment. The number beside each object is its
+      number of fragments. Sizes are comparable within a strip only.
+    </p>
+
+    <div class="columns collection-row">
+      <div class="column"><figure><img src="static/images/benchmark/collection_input.webp" width="1000" height="933" loading="lazy" alt="All 44 fragments of a collection overlaid at the origin."><figcaption>Input</figcaption></figure></div>
+      <div class="column is-5"><figure><img src="static/images/benchmark/collection_spread.webp" width="1000" height="495" loading="lazy" alt="The same 44 fragments spread out on the floor."><figcaption>Fragments, spread out</figcaption></figure></div>
+      <div class="column"><figure><img src="static/images/benchmark/collection_objects.webp" width="1000" height="815" loading="lazy" alt="The six assembled target objects in their resting poses."><figcaption>Target objects</figcaption></figure></div>
+    </div>
+    <p class="figure-note">
+      One six-object collection drawn from all four sources, 44 fragments, at metric scale. The model receives
+      every fragment centered at the origin in a random orientation; the target is the assembled objects in their
+      most stable resting poses.
+    </p>
+  </div>
+</section>
+
+<!-- ============================ SCALING AND LIMITATIONS ============================ -->
+<section class="section section-alt">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full">
+        <h2 class="title is-3">Scaling and limitations</h2>
+      </div>
+    </div>
+
+    <div class="columns is-vcentered limits-top">
+      <div class="column is-half">
+        <figure class="wide-figure on-card">
+          <img src="static/images/scaling.webp" width="1320" height="739" loading="lazy"
+               alt="Two plots against objects per collection from 10 to 100. Left: part accuracy of MOCA falls from 87 to 66 percent while assemblers given ground-truth groups stay near 90. Right: MOCA's grouping ARI falls from 0.85 to 0.30 and object recovery quality from 0.79 to 0.19.">
+          <figcaption>
+            Everyday collections of 10 to 100 objects. The dashed line marks the training limit of ten objects.
+          </figcaption>
+        </figure>
+      </div>
+      <div class="column is-half">
+        <div class="limit-item">
+          <h3 class="title is-5">Larger collections</h3>
+          <p>
+            Beyond the training range, assembly degrades gradually (PA from 86.7% at 10 objects to 66.1% at 100),
+            whereas grouping does not hold (ARI from 0.85 to 0.30). Grouping is the limiting factor, as the number
+            of cross-object pairs grows quadratically with the collection.
+          </p>
+        </div>
+        <div class="limit-item">
+          <h3 class="title is-5">Real fractures</h3>
+          <p>
+            Zero-shot on Fractura (139 objects, 46 of them real scans), MOCA reaches 56.6% PA without an anchor,
+            below RPF (64.4%) and TORA (74.6%), which receive one. Part of the loss comes from degraded
+            fracture surfaces.
+          </p>
+        </div>
+        <div class="limit-item">
+          <h3 class="title is-5">Incomplete collections</h3>
+          <p>
+            Three extraneous fragments cost MOCA 6.4 PA points against 16.4 for TORA. Missing fragments are harder:
+            three removed ones cost 8.1 points against 6.5.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="title is-4 has-text-centered">Failure modes</h3>
+    <div class="columns is-multiline failure-grid">
+      <div class="column is-half">
+        <div class="failure-card">
+          <div class="failure-pair">
+            <figure><img src="static/images/failures/merge_ours.webp" width="800" height="896" loading="lazy" alt="MOCA output: two toy figures share one color."><figcaption>MOCA</figcaption></figure>
+            <figure><img src="static/images/failures/merge_gt.webp" width="800" height="896" loading="lazy" alt="Ground truth: the two toy figures have different colors."><figcaption>Ground truth</figcaption></figure>
+          </div>
+          <h4 class="title is-6">Merge</h4>
+          <p>Two fractures of the same toy-figure mesh are grouped as one object, although all 25 fragments are posed correctly.</p>
+        </div>
+      </div>
+      <div class="column is-half">
+        <div class="failure-card">
+          <div class="failure-pair">
+            <figure><img src="static/images/failures/flip_ours.webp" width="800" height="413" loading="lazy" alt="MOCA output: a plate and a toy figure stand upside down."><figcaption>MOCA</figcaption></figure>
+            <figure><img src="static/images/failures/flip_gt.webp" width="800" height="413" loading="lazy" alt="Ground truth: the plate and the toy figure in their resting poses."><figcaption>Ground truth</figcaption></figure>
+          </div>
+          <h4 class="title is-6">Flip</h4>
+          <p>In an 80-object collection, a plate and a toy figure are assembled correctly but stand on their top.</p>
+        </div>
+      </div>
+      <div class="column is-full">
+        <div class="failure-card">
+          <div class="failure-pair is-wide">
+            <figure><img src="static/images/failures/split_ours.webp" width="1000" height="992" loading="lazy" alt="MOCA output: a collection of six objects with a box around the base of a yellow bottle. The enlarged cutout shows thin violet splinters on the floor beside the bottle, in a different color from the bottle."><figcaption>MOCA</figcaption></figure>
+            <figure><img src="static/images/failures/split_gt.webp" width="1000" height="992" loading="lazy" alt="Ground truth: the same collection and cutout. The bottle is one object and no splinters lie beside it."><figcaption>Ground truth</figcaption></figure>
+          </div>
+          <h4 class="title is-6">Split</h4>
+          <p>The eight small chips of the yellow bottle (14 fragments) form a group of their own (violet, beside its base in the cutout), apart from the six fragments that make up 98% of its surface.</p>
+        </div>
+      </div>
+      <div class="column is-full">
+        <div class="failure-card">
+          <div class="failure-pair is-wide">
+            <figure><img src="static/images/failures/chip_ours.webp" width="1000" height="1086" loading="lazy" alt="MOCA output: a collection of six objects with a box around the base of a yellow wine bottle. In the enlarged cutout the bottle is slightly faded and one small outlined fragment sits inside its base."><figcaption>MOCA</figcaption></figure>
+            <figure><img src="static/images/failures/chip_gt.webp" width="1000" height="1086" loading="lazy" alt="Ground truth: the same collection with a box around the base of a blue beer bottle. In the enlarged cutout the outlined fragment sits inside the beer bottle and is blue, like the rest of the bottle."><figcaption>Ground truth</figcaption></figure>
+          </div>
+          <h4 class="title is-6">Chip</h4>
+          <p>A fragment covering 0.4% of the surface of the 20-fragment beer bottle (blue) is grouped with the wine bottle (yellow) and placed inside its base; the remaining 32 fragments are grouped correctly. The fragment is an interior piece that cannot be seen from outside, so the cutouts show it outlined through the bottles.</p>
+        </div>
+      </div>
+    </div>
+    <p class="figure-note">
+      MOCA's output is colored by predicted group and the ground truth by object. The fragments of a group are
+      drawn in lighter and darker shades of its color. For Split and Chip, the boxed region is enlarged in the cutout.
+    </p>
+  </div>
+</section>
+
+<!-- ============================ BIBTEX ============================ -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3">BibTeX</h2>
+    <pre><code>@article{dickenmann2026moca,
+  title   = {MOCA: Multi-Object Clustering and Assembly with Rectified Point Flow},
+  author  = {Dickenmann, Nicolas and Sun, Tao and Bucher, Martin JJ. and Zhang, Jing and Armeni, Iro},
+  journal = {arXiv preprint arXiv:2612.13582},
+  year    = {2026}
+}</code></pre>
+  </div>
+</section>
+
+<!-- ============================ FOOTER ============================ -->
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p class="is-size-7">
+            This page uses the <a class="external-link" href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> template layout,
+            licensed under <a class="external-link" href="http://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="static/js/index.js"></script>
+</body>
+</html>
