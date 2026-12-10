@@ -56,7 +56,6 @@ figure img { display: block; width: 100%; height: auto; }
 .publication-links .button { margin: 0.25rem; }
 .publication-links .button.is-dark { background: var(--ink); }
 .publication-links a.button.is-dark:hover { background: var(--accent); }
-.publication-links .button.is-soon { opacity: 0.45; cursor: default; }
 
 /* Wide figures (teaser, method, scaling) */
 .hero.teaser .hero-body { padding-top: 0.5rem; padding-bottom: 2rem; }
